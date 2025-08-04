@@ -1,0 +1,43 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->softDeletes();
+            $table->unsignedBigInteger('department_id')->nullable()->after('email_verified_at');
+            $table->unsignedBigInteger('position_id')->nullable()->after('department_id');
+
+            $table->foreign('department_id')->references('id')->on('departements')->onDelete('set null');
+            $table->foreign('position_id')->references('id')->on('positions')->onDelete('set null');
+
+            $table->index(['department_id', 'position_id']);
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropForeign(['department_id']);
+            $table->dropForeign(['position_id']);
+            $table->dropIndex(['department_id', 'position_id']);
+
+            $table->dropColumn([
+                'department_id',
+                'position_id',
+                'deleted_at'
+            ]);
+        });
+    }
+};
